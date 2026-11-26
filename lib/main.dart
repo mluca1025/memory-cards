@@ -59,10 +59,10 @@ class MemoryCardsApp extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF3B0A5C), // deep purple
-                    Color(0xFF5B1E8C), // royal purple
-                    Color(0xFF4527A0), // violet
-                    Color(0xFF1A237E), // dark indigo
+                    Color(0xFF580198),
+                    Color(0xFF5B1E8C),
+                    Color(0xFFD10BCD),
+                    Color(0xA95D62E4),
                   ],
                   stops: [0.0, 0.35, 0.7, 1.0],
                 ),
@@ -80,7 +80,7 @@ class MemoryCardsApp extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        const Color(0xFFFF80C0).withValues(alpha: 0.35),
+                        const Color(0xA95F6FEF).withValues(alpha: 0.35),
                         Colors.transparent,
                       ],
                     ),

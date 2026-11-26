@@ -10,16 +10,31 @@ class NotificationService {
 
   final _plugin = FlutterLocalNotificationsPlugin();
 
+  // SharedPreferences keys
   static const _enabledKey = 'reminder_enabled';
   static const _hourKey = 'reminder_hour';
   static const _minuteKey = 'reminder_minute';
+  static const _messageKey = 'reminder_message';
+
+  static const defaultMessage = "Time to write today's memory!";
+
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'daily_reminder',
+      'Daily Reminder',
+      channelDescription: 'Reminds you to write a memory each day',
+      importance: Importance.high,
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
 
   /// Call this once when the app starts (in main.dart)
   Future<void> init() async {
     tz.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Europe/Berlin'));
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosSettings = DarwinInitializationSettings();
     await _plugin.initialize(
       const InitializationSettings(android: androidSettings, iOS: iosSettings),
@@ -47,12 +62,24 @@ class NotificationService {
     );
   }
 
+  Future<String> getMessage() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_messageKey) ?? defaultMessage;
+  }
+
+  Future<void> saveMessage(String message) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_messageKey, message);
+  }
+
   /// Schedule a daily reminder and save the state
   Future<void> scheduleReminder(int hour, int minute) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_enabledKey, true);
     await prefs.setInt(_hourKey, hour);
     await prefs.setInt(_minuteKey, minute);
+
+    final message = await getMessage();
 
     // Calculate the next occurrence of this time
     final now = tz.TZDateTime.now(tz.local);
@@ -70,19 +97,11 @@ class NotificationService {
     }
 
     await _plugin.zonedSchedule(
-      0,
+      0, // notification ID
       'Memory Cards',
-      'Time to write today\'s memory!',
+      message,
       scheduledDate,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'daily_reminder',
-          'Daily Reminder',
-          channelDescription: 'Reminds you to write a memory each day',
-          importance: Importance.high,
-        ),
-        iOS: DarwinNotificationDetails(),
-      ),
+      _details,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
       UILocalNotificationDateInterpretation.absoluteTime,
@@ -95,5 +114,11 @@ class NotificationService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_enabledKey, false);
     await _plugin.cancel(0);
+  }
+
+  /// Fires a notification immediately (for testing)
+  Future<void> showTestNotification() async {
+    final message = await getMessage();
+    await _plugin.show(1, 'Memory Cards', message, _details);
   }
 }

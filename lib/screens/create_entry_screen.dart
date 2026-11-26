@@ -6,19 +6,36 @@ import '../data/sample_entries.dart' show availableTags;
 import '../models/entry.dart';
 
 class CreateEntryScreen extends StatefulWidget {
-  const CreateEntryScreen({super.key});
+  // If an entry is given, the screen works in edit mode
+  final Entry? entry;
+
+  const CreateEntryScreen({super.key, this.entry});
 
   @override
   State<CreateEntryScreen> createState() => _CreateEntryScreenState();
 }
 
 class _CreateEntryScreenState extends State<CreateEntryScreen> {
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _titleController;
+  late final TextEditingController _textController;
 
-  DateTime _selectedDate = DateTime.now();
-  final Set<String> _selectedTags = {};
+  late DateTime _selectedDate;
+  late final Set<String> _selectedTags;
   String? _imagePath;
+
+  bool get _isEditing => widget.entry != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final entry = widget.entry;
+    // Pre-fill the fields when editing, otherwise start empty
+    _titleController = TextEditingController(text: entry?.title ?? '');
+    _textController = TextEditingController(text: entry?.text ?? '');
+    _selectedDate = entry?.date ?? DateTime.now();
+    _selectedTags = {...?entry?.tags};
+    _imagePath = entry?.imagePath;
+  }
 
   @override
   void dispose() {
@@ -64,7 +81,8 @@ class _CreateEntryScreenState extends State<CreateEntryScreen> {
     }
 
     final newEntry = Entry(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      // Keep the same id when editing so the entry can be replaced
+      id: widget.entry?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       title: title,
       text: _textController.text.trim(),
       date: _selectedDate,
@@ -79,7 +97,7 @@ class _CreateEntryScreenState extends State<CreateEntryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Memory'),
+        title: Text(_isEditing ? 'Edit Memory' : 'New Memory'),
         actions: [
           TextButton(
             onPressed: _save,

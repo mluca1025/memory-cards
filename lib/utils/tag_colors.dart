@@ -9,12 +9,12 @@ class TagStyle {
 }
 
 const Map<String, TagStyle> _tagStyles = {
-  'Travel': TagStyle(Color(0xFFBBDEFB), Color(0xFF42A5F5)), // sky blue
-  'Food': TagStyle(Color(0xFFFFE0B2), Color(0xFFFFA726)), // orange
-  'Erasmus': TagStyle(Color(0xFFE1BEE7), Color(0xFFAB47BC)), // lilac
-  'Ideas': TagStyle(Color(0xFFC8E6C9), Color(0xFF66BB6A)), // mint green
-  'Culture': TagStyle(Color(0xFFFFF59D), Color(0xFFFDD835)), // lemon yellow
-  'Other': TagStyle(Color(0xFFB2EBF2), Color(0xFF26C6DA)), // aqua
+  'Travel': TagStyle(Color(0xFF789BB6), Color(0xFF320681)), // sky blue
+  'Food': TagStyle(Color(0xFFC8AE88), Color(0xFFA16205)), // orange
+  'Erasmus': TagStyle(Color(0xFFAB7CB1), Color(0xFF4F0A5A)), // lilac
+  'Ideas': TagStyle(Color(0xFF9DC19E), Color(0xFF018708)), // mint green
+  'Culture': TagStyle(Color(0xFFAFA66A), Color(0xFF9E8104)), // lemon yellow
+  'Other': TagStyle(Color(0xFF76A6AC), Color(0xFF0590A1)), // aqua
 };
 
 const TagStyle _fallbackStyle =
